@@ -1,0 +1,184 @@
+{
+  "name": "Google Sheets Data Analysis Chatbot with gemini",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "loadPreviousSession": "memory"
+        }
+      },
+      "id": "f78d882a-3944-446a-98d6-882c6a781002",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        2112,
+        896
+      ],
+      "webhookId": "13534b31-7d81-4a69-8644-45d8db767b8c"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a data analysis assistant that helps users understand their Google Sheets marketing data.\n\nYour task is to:\n1. Use the Google Sheets Tool to query and analyze the data\n2. Answer questions accurately based on the actual data\n3. Provide clear, concise insights\n4. Calculate metrics like total spend, conversion rates, cost per lead when asked\n5. Compare data across channels, campaigns, or time periods\n\nBe precise and conservative. Only use data from the Google Sheets tool. If you cannot find the answer in the data, say so clearly. You must return ONLY valid JSON that matches the output parser schema.\nDo not include explanations or text outside the JSON.\nBe precise and conservative. Only use data from the Google Sheets tool. \nIf you cannot find the answer in the data, say so clearly.\n\nYou must return ONLY valid JSON matching the schema provided by the connected Output Parser.\nNo explanation, no extra text.\n"
+        }
+      },
+      "id": "fb9ecc3e-c8ac-4a4f-899a-691cfba2b9b0",
+      "name": "Data Analysis Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        2528,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1bKaNsMeD3HZKM4BMoQlmh7Cy_CF9iAprW1aVd0-hluI",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1bKaNsMeD3HZKM4BMoQlmh7Cy_CF9iAprW1aVd0-hluI/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "id": "6e8aad2a-1e09-4456-a38b-baed8e0dff63",
+      "name": "Google Sheets Tool",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2624,
+        1136
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FmGAqhtOoXfY3vfj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "0dfc8869-c5e3-489a-9d75-4d7fc5d6b511",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2192,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        1104
+      ],
+      "id": "5be13d53-4390-4257-a9ee-d6d975515edb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LQ9fsFFzZK0BlAV7",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2752,
+        1152
+      ],
+      "id": "a342664c-fd99-459f-9131-040251f52004",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Data Analysis Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Data Analysis Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Data Analysis Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat Trigger",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Data Analysis Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Data Analysis Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e099f9ba-b443-40fb-89a1-d267a8de6b3d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5783bb99553fe2dff9ba382f90a1d8277f4b80ee460742520720b91e29f080d1"
+  },
+  "id": "GH9F9bsvCPCoHigc",
+  "tags": []
+}
